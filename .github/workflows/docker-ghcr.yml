@@ -7,6 +7,9 @@ on:
         required: false
         type: string
         default: 'latest'
+    secrets:
+      REGISTRY_PASSWORD:
+        required: true
 
 jobs:
   build-and-push:
@@ -16,12 +19,18 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Log in to Custom Registry
+        uses: docker/login-action@v3
+        with:
+          registry: dassdunfix.hlab.kz
+          username: admin
+          password: ${{ secrets.REGISTRY_PASSWORD }}
+
       - name: Extract metadata (tags, labels)
         id: meta
         uses: docker/metadata-action@v5
         with:
-          # Если хотите сохранять без префикса v2/, уберите /v2 из этой строки
-          images: dassdunfix.hlab.kz/v2/${{ github.event.repository.name }}
+          images: dassdunfix.hlab.kz/${{ github.event.repository.name }}
           tags: |
             type=raw,value=${{ inputs.tag }}
             type=sha
