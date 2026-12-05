@@ -1,42 +1,30 @@
-name: Build and Push to GHCR
-
+name: Build and Push to Custom Registry
 on:
   workflow_call:
     inputs:
-      tag:
-        required: false
-        type: string
-        default: 'latest'
+      tag: { required: false, type: string, default: 'latest' }
+    secrets:
+      REGISTRY_USER: { required: true }
+      REGISTRY_PASSWORD: { required: true }
 
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v3
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
         with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Extract metadata (tags, labels)
-        id: meta
+          registry: dassdunfix.hlab.kz
+          username: ${{ secrets.REGISTRY_USER }}
+          password: ${{ secrets.REGISTRY_PASSWORD }}
+      - id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/${{ github.repository }}
+          images: dassdunfix.hlab.kz/${{ github.event.repository.name }}
           tags: |
             type=raw,value=${{ inputs.tag }}
             type=sha
-
-      - name: Build and push Docker image
-        uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@v6
         with:
           context: .
           push: true
